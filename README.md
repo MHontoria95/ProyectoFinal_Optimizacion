@@ -1,2 +1,2 @@
-# ProyectoFinal_Optimizaci-n
-Práctica final de Optimización - Grupo 1
+# Proyecto final de optimización
+Grupo 1

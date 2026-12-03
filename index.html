@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abuela, nieto y Wyndor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a class presentation, clear and a little cheeky
+   IDEA a metro map: the simplex travels from vertex to vertex like a train between stations
+   PICTURE the live feasible region of each exercise, with the simplex route drawn as a metro line
+   COLOUR white / night #0e1116; red line ex. 1, blue line ex. 2, green line ex. 3, amber for the optimum
+   TYPE Figtree 800 + Figtree
+   LAYOUT hero = title over a three-station line; each exercise: story + model, then graph beside controls, then tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#59616c,#9ba5b2);--line:light-dark(#e2e5ea,#272e38);--panel:light-dark(#f5f6f8,#161b23);--r:light-dark(#e6261f,#ff5a52);--b:light-dark(#0a5cff,#5b93ff);--g:light-dark(#00a05a,#2fc884);--a:#ffb400;--c:var(--r)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:20px;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:10px max(5vw,16px)}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 2px;display:inline-flex;align-items:center;gap:8px}
+nav a i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+nav b{margin-right:auto;font-weight:800}
+.hero p{font-size:18px;color:var(--mute);margin-top:14px}
+.metro{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;padding-top:34px}
+.metro::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--r) 0 33%,var(--b) 33% 66%,var(--g) 66%)}
+.stn{position:relative;color:var(--ink);text-decoration:none;display:block;padding:8px 0}
+.stn::before{content:"";position:absolute;top:-34px;left:0;width:36px;height:36px;border-radius:50%;background:var(--bg);border:7px solid var(--c);transition:transform .2s}
+.stn:hover::before,.stn:focus-visible::before{transform:scale(1.15)}
+.stn small{display:block;color:var(--mute);font-weight:600;margin-top:10px}
+.stn strong{display:block;font-size:22px;line-height:1.15;margin:2px 0 8px}
+.stn .big{font-size:clamp(30px,4vw,44px);font-weight:800;color:var(--c);line-height:1}
+.stn em{font-style:normal;color:var(--mute);font-size:14px}
+.tie{margin-top:26px;padding:12px 16px;background:var(--panel);border-radius:10px;font-size:15px;color:var(--mute)}
+.ex{border-top:12px solid var(--c)}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:22px}
+.story p{font-size:17px}
+.model{background:var(--panel);border-radius:14px;padding:20px 22px}
+.model pre{font:500 15px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre;overflow-x:auto}
+.model .lab{font-size:14px;color:var(--mute);margin-bottom:8px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;margin-top:36px}
+.lab-grid>div:first-child{display:flex;flex-direction:column}.lab-grid>div:first-child>.fig{flex:1}
+.fig{position:relative;min-height:440px;background:var(--panel);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Figtree,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:4px;border-radius:2px;background:currentColor}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.out{background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 20px}
+.out .z{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;color:var(--a)}
+.out .u{font-size:14px;opacity:.75}
+.out .pt{font-size:18px;font-weight:600;margin-top:8px}
+.out .note{font-size:15px;margin-top:6px;opacity:.9}
+.rng label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.rng output{font-variant-numeric:tabular-nums;color:var(--c)}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--c);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+button.on,button.pri{background:var(--c);color:#fff}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.vt{width:100%;border-collapse:collapse;font-size:15px}
+.vt td,.vt th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.vt td.n,.vt th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt tr.best td{background:color-mix(in srgb,var(--a) 22%,transparent);font-weight:700}
+.vt .cm{color:var(--mute);font-size:14px}
+.steps{margin-top:40px}
+.stepbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.stepbar .ttl{font-weight:800;font-size:18px;margin-right:auto}
+.scroll{overflow-x:auto}
+.sx{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;min-width:100%}
+.sx th,.sx td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.sx th:first-child,.sx td:first-child{text-align:left;font-weight:700}
+.sx thead th{color:var(--mute);font-weight:600}
+.sx tr.z0 td{background:var(--panel);font-weight:700}
+.sx .pc{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.sx tr.pr td{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.sx td.pv{background:var(--a);color:#111;font-weight:800}
+.sx td.rt{color:var(--mute)}
+.snote{margin-top:12px;font-size:16px;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px;margin-top:44px}
+.bars .row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.bars .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--c);border-radius:7px}
+.bars .v{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.quote{margin-top:44px;padding:20px 24px;border-left:6px solid var(--a);background:var(--panel);border-radius:0 14px 14px 0;font-size:18px}
+.quote b{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.ledger{width:100%;border-collapse:collapse;font-size:15px}
+.ledger th,.ledger td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ledger th{color:var(--mute);font-weight:600}
+.ok{color:var(--g);font-weight:700}.ko{color:var(--r);font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.calc label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.calc input{font:16px Figtree,sans-serif;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.verdict{font-size:18px;font-weight:700}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:900px){.lab-grid,.intro{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}}
+@media(max-width:600px){.metro{grid-template-columns:minmax(0,1fr);padding-top:0;padding-left:40px;gap:28px}.metro::before{left:12px;right:auto;top:0;bottom:0;width:12px;height:auto;background:linear-gradient(180deg,var(--r) 0 33%,var(--b) 33% 66%,var(--g) 66%)}.stn::before{top:8px;left:-40px}.calc{grid-template-columns:repeat(2,minmax(0,1fr))}.bars .row{grid-template-columns:7em minmax(0,1fr) 4em}nav b{width:100%}.fig{min-height:330px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stn::before{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Optimización · trabajo de aula</b><a href="#e1" style="--c:var(--r)"><i></i>La abuela</a><a href="#e2" style="--c:var(--b)"><i></i>El nieto</a><a href="#e3" style="--c:var(--g)"><i></i>Wyndor Glass</a></div></nav>
+
+<header class="band hero"><div class="wrap">
+<h1>La abuela, el nieto y la fábrica de vidrio</h1>
+<p>Tres problemas de programación lineal resueltos a mano y comprobados en AMPL. El símplex viaja de vértice en vértice como un tren entre estaciones; aquí podéis subiros.</p>
+<div class="metro">
+<a class="stn" href="#e1" style="--c:var(--r)"><small>Ejercicio 1 · 2 variables</small><strong>La abuela Mari Carmen</strong><span class="big">Z* = 32</span><br><em>puntos de cariño · gráfico y símplex</em></a>
+<a class="stn" href="#e2" style="--c:var(--b)"><small>Ejercicio 2 · 3 variables</small><strong>Nivel 2: el nieto de Mari Carmen</strong><span class="big">Z* = 32</span><br><em>mil seguidores · dos fases, dual</em></a>
+<a class="stn" href="#e3" style="--c:var(--g)"><small>Ejercicio 3 · propuesto</small><strong>Wyndor Glass Company</strong><span class="big">Z* = 36</span><br><em>miles de € · dual y postóptimo</em></a>
+</div>
+<p class="tie">Dato curioso: la abuela y el nieto empatan a 32. Lo que ella gana en cariño, él lo gana en seguidores.</p>
+</div></header>
+
+<!-- ============ EJERCICIO 1 ============ -->
+<section id="e1" class="band ex" style="--c:var(--r)"><div class="wrap">
+<h2>Ejercicio 1 · La abuela Mari Carmen</h2>
+<div class="intro">
+<div class="story">
+<p>Mari Carmen tiene 78 años, una cocina de 6 m² y una misión: que su nieto, que estudia Informática en Segovia, no muera de hambre. Cada domingo le prepara tuppers de <b>croquetas</b> (4 puntos de cariño) y de <b>lentejas</b> (3 puntos, «que tienen mucho hierro»).</p>
+<p>La limitan 14 litros de aceite de la garrafa del pueblo, 9 horas libres entre misa, la novela y vigilar a la vecina del 3.º, y 21 huecos de congelador, ya descontado el caldo «por si acaso» de 2023.</p>
+</div>
+<div class="model"><div class="lab">Modelo · x₁ = tuppers de croquetas, x₂ = tuppers de lentejas</div>
+<pre>max Z = 4x₁ + 3x₂
+s.a.  2x₁ +  x₂ ≤ 14   aceite (L)
+       x₁ +  x₂ ≤ 9    tiempo (h)
+       x₁ + 3x₂ ≤ 21   congelador
+       x₁, x₂ ≥ 0</pre></div>
+</div>
+
+<div class="lab-grid">
+<div><div class="fig"><svg id="e1-svg" role="img" aria-label="Región factible del ejercicio 1"></svg></div>
+<div class="legend" id="e1-leg"></div></div>
+<div class="ctl">
+<div class="out"><div class="u">Cariño máximo</div><div class="z" id="e1-z">32</div><div class="pt" id="e1-pt"></div><div class="note" id="e1-note"></div></div>
+<div class="rng"><label for="e1-c1">Cariño por tupper de croquetas <output id="e1-c1o">4</output></label><input type="range" id="e1-c1" min="0" max="10" step="0.5" value="4"></div>
+<div class="rng"><label for="e1-c2">Cariño por tupper de lentejas <output id="e1-c2o">3</output></label><input type="range" id="e1-c2" min="0" max="10" step="0.5" value="3"></div>
+<div class="rng"><label for="e1-k">Recta de nivel Z = k <output id="e1-ko"></output></label><input type="range" id="e1-k" min="0" max="100" step="1" value="55"></div>
+<div class="btns"><button class="pri" id="e1-play">Ver el camino del símplex</button><button id="e1-reset">Restablecer</button></div>
+<table class="vt" id="e1-vt"></table>
+</div>
+</div>
+
+<div class="steps" id="e1-steps"><div class="stepbar"><span class="ttl"></span><button class="prev">Anterior</button><button class="next pri">Siguiente</button></div><div class="scroll"><table class="sx"></table></div><p class="snote"></p></div>
+
+<div class="quote"><b>Para la defensa</b>Con la tabla final, una hora más de cocina vale 2 puntos de cariño y un litro más de aceite solo 1. A la abuela le renta más dejar de vigilar a la vecina que comprar otra garrafa.</div>
+</div></section>
+
+<!-- ============ EJERCICIO 2 ============ -->
+<section id="e2" class="band ex" style="--c:var(--b)"><div class="wrap">
+<h2>Ejercicio 2 · Nivel 2: el nieto de Mari Carmen</h2>
+<div class="intro">
+<div class="story">
+<p>Mientras la abuela le llena el congelador, Íker tendría que estar estudiando. Pero no quiere estudiar: quiere jugar. Se apunta a un maratón de videojuegos de <b>12 horas exactas</b> en directo, y gana quien consiga más seguidores. «Abuela, esto también es estudiar, que es informática».</p>
+<p>Jugar da 3 mil seguidores por hora, descansar 2 mil (dormido sobre el teclado es un éxito) y hacer anuncios de patatas sabor pizza, 1 mil. Debe descansar al menos 3 horas y no puede jugar más de 4 horas por encima de lo que descansa, o empieza a ver los menús al revés.</p>
+</div>
+<div class="model"><div class="lab">Modelo · J = jugar, D = descansar, A = anuncios (horas)</div>
+<pre>max Z = 3J + 2D + A
+s.a.  J + D + A = 12   duración
+          D     ≥ 3    descanso mínimo
+      J − D     ≤ 4    cansancio
+      J, D, A ≥ 0</pre></div>
+</div>
+
+<div class="lab-grid">
+<div><div class="fig"><svg id="e2-svg" role="img" aria-label="Región factible del ejercicio 2 en el plano J, D"></svg></div>
+<div class="legend" id="e2-leg"></div>
+<p class="small" style="margin-top:8px">Truco para verlo en 2D: como A = 12 − J − D, el problema se puede dibujar en el plano (J, D) con Z = 2J + D + 12.</p></div>
+<div class="ctl">
+<div class="out"><div class="u">Seguidores máximos (miles)</div><div class="z" id="e2-z">32</div><div class="pt" id="e2-pt"></div><div class="note" id="e2-note"></div></div>
+<div class="rng"><label for="e2-cj">Seguidores por hora jugando <output id="e2-cjo">3</output></label><input type="range" id="e2-cj" min="0" max="6" step="0.5" value="3"></div>
+<div class="rng"><label for="e2-cd">Seguidores por hora descansando <output id="e2-cdo">2</output></label><input type="range" id="e2-cd" min="0" max="6" step="0.5" value="2"></div>
+<div class="rng"><label for="e2-ca">Seguidores por hora de anuncios <output id="e2-cao">1</output></label><input type="range" id="e2-ca" min="0" max="6" step="0.5" value="1"></div>
+<div class="rng"><label for="e2-k">Recta de nivel Z = k <output id="e2-ko"></output></label><input type="range" id="e2-k" min="0" max="100" step="1" value="55"></div>
+<div class="btns"><button id="e2-reset">Restablecer</button></div>
+<table class="vt" id="e2-vt"></table>
+</div>
+</div>
+
+<div class="steps" id="e2-steps"><div class="stepbar"><span class="ttl"></span><button class="prev">Anterior</button><button class="next pri">Siguiente</button></div><div class="scroll"><table class="sx"></table></div><p class="snote"></p></div>
+
+<div class="cols">
+<div><h3>Holguras</h3>
+<table class="vt"><tr><th>Restricción</th><th class="n">Valor</th><th>Lectura</th></tr>
+<tr><td>Duración (=)</td><td class="n">—</td><td class="cm">Las 12 horas se gastan sí o sí</td></tr>
+<tr><td>Descanso, e₂</td><td class="n">1</td><td class="cm">Descansa una hora más de lo obligatorio</td></tr>
+<tr><td>Cansancio, h₃</td><td class="n">0</td><td class="cm">Activa: juega justo 4 h más de las que descansa</td></tr></table>
+<p class="small" style="margin-top:10px">Coste reducido de A = 3/2: cada hora de anuncios le costaría 1,5 mil seguidores. Las patatas tendrían que dar 2,5 mil por hora para compensar.</p></div>
+<div class="bars"><h3>Precios sombra = solución dual</h3>
+<div class="row"><span>Duración w₁</span><span class="bar"><i style="width:100%"></i></span><span class="v">5/2</span></div>
+<div class="row"><span>Descanso w₂</span><span class="bar"><i style="width:0"></i></span><span class="v">0</span></div>
+<div class="row"><span>Cansancio w₃</span><span class="bar"><i style="width:20%"></i></span><span class="v">1/2</span></div>
+<p class="small" style="margin-top:10px">Dual: min W = 12w₁ − 3w₂ + 4w₃, con w₁ libre por venir de una igualdad. Por holguras complementarias: w₂ = 0, w₁ + w₃ = 3, w₁ − w₃ = 2. W* = 32 = Z*.</p></div>
+</div>
+
+<div class="quote"><b>Para la defensa</b>Una hora más de maratón vale 2.500 seguidores. Obligarle a descansar más no le cuesta nada: ya descansa de sobra, y por eso ese precio sombra es 0.</div>
+</div></section>
+
+<!-- ============ EJERCICIO 3 ============ -->
+<section id="e3" class="band ex" style="--c:var(--g)"><div class="wrap">
+<h2>Ejercicio 3 · Wyndor Glass Company</h2>
+<div class="intro">
+<div class="story">
+<p>Tres plantas y dos productos nuevos: una puerta de vidrio con marco de aluminio (producto 1, plantas 1 y 3) y una ventana con marco de madera (producto 2, plantas 2 y 3). Cada lote da 3.000 € y 5.000 € de ganancia.</p>
+<p>Óptimo: <b>2 lotes del producto 1 y 6 del producto 2</b>, con 36.000 € a la semana. A la planta 1 le sobran 2 horas; las plantas 2 y 3 son el cuello de botella.</p>
+</div>
+<div class="model"><div class="lab">Modelo · xᵢ = lotes del producto i, Z en miles de €</div>
+<pre>max Z = 3x₁ + 5x₂
+s.a.   x₁       ≤ 4    planta 1
+           2x₂  ≤ 12   planta 2
+      3x₁ + 2x₂ ≤ 18   planta 3
+       x₁, x₂ ≥ 0</pre></div>
+</div>
+
+<div class="lab-grid">
+<div><div class="fig"><svg id="e3-svg" role="img" aria-label="Región factible del ejercicio 3"></svg></div>
+<div class="legend" id="e3-leg"></div></div>
+<div class="ctl">
+<div class="out"><div class="u">Ganancia máxima (miles de €)</div><div class="z" id="e3-z">36</div><div class="pt" id="e3-pt"></div><div class="note" id="e3-note"></div></div>
+<div class="btns" id="e3-pre"><button data-p="0" class="on">Original</button><button data-p="1">c.1</button><button data-p="2">c.2</button><button data-p="3">c.3</button></div>
+<div class="rng"><label for="e3-c1">Ganancia producto 1 <output id="e3-c1o">3</output></label><input type="range" id="e3-c1" min="0" max="10" step="0.5" value="3"></div>
+<div class="rng"><label for="e3-c2">Ganancia producto 2 <output id="e3-c2o">5</output></label><input type="range" id="e3-c2" min="0" max="10" step="0.5" value="5"></div>
+<div class="rng"><label for="e3-b2">Horas de la planta 2 <output id="e3-b2o">12</output></label><input type="range" id="e3-b2" min="0" max="30" step="1" value="12"></div>
+<div class="rng"><label for="e3-k">Recta de nivel Z = k <output id="e3-ko"></output></label><input type="range" id="e3-k" min="0" max="100" step="1" value="55"></div>
+<div class="btns"><button class="pri" id="e3-play">Ver el camino del símplex</button></div>
+<div class="bars" id="e3-use"></div>
+</div>
+</div>
+
+<div class="steps" id="e3-steps"><div class="stepbar"><span class="ttl"></span><button class="prev">Anterior</button><button class="next pri">Siguiente</button></div><div class="scroll"><table class="sx"></table></div><p class="snote"></p></div>
+
+<div class="cols">
+<div class="bars"><h3>b) Dual y precios sombra</h3>
+<p class="small">min W = 4w₁ + 12w₂ + 18w₃ s.a. w₁ + 3w₃ ≥ 3, 2w₂ + 2w₃ ≥ 5, w ≥ 0. La planta 1 tiene holgura, luego w₁ = 0; x₁, x₂ &gt; 0 dan dos igualdades.</p>
+<div class="row"><span>Planta 1</span><span class="bar"><i style="width:0"></i></span><span class="v">0 €</span></div>
+<div class="row"><span>Planta 2</span><span class="bar"><i style="width:100%"></i></span><span class="v">1.500 €</span></div>
+<div class="row"><span>Planta 3</span><span class="bar"><i style="width:66.7%"></i></span><span class="v">1.000 €</span></div>
+<p class="small" style="margin-top:10px">w* = (0; 3/2; 1), W* = 36 = Z*. Valor de una hora extra en cada planta.</p></div>
+<div><h3>c.4) ¿Compensa un producto nuevo?</h3>
+<p class="small">Coste reducido = 0·h₁ + 1,5·h₂ + 1·h₃ − ganancia. Si sale negativo, el producto entra en la base.</p>
+<div class="calc">
+<label for="n-h1">Horas P1<input id="n-h1" type="number" step="0.5" value="2"></label>
+<label for="n-h2">Horas P2<input id="n-h2" type="number" step="0.5" value="3"></label>
+<label for="n-h3">Horas P3<input id="n-h3" type="number" step="0.5" value="1"></label>
+<label for="n-g">Ganancia (miles)<input id="n-g" type="number" step="0.5" value="4"></label>
+</div>
+<div class="verdict" id="n-out"></div>
+<p class="small" id="n-sum"></p></div>
+</div>
+
+<h3 style="margin-top:44px">c) Análisis postóptimo</h3>
+<div class="scroll"><table class="ledger">
+<tr><th>Cambio</th><th>¿Se mantiene la base?</th><th>Nueva solución</th><th>Z*</th><th></th></tr>
+<tr><td>c.1 · c₁ = 4</td><td class="ok">Sí: c₁ ∈ [0; 7,5]</td><td>(2, 6)</td><td>38</td><td><button data-go="1">Ver</button></td></tr>
+<tr><td>c.2 · b₂ = 24</td><td class="ko">No: b₂ ∈ [6; 18] → dual símplex</td><td>(0, 9), sobran 6 h en planta 2</td><td>45</td><td><button data-go="2">Ver</button></td></tr>
+<tr><td>c.3 · c₂ = 3</td><td class="ok">Sí: c₂ ≥ 2</td><td>(2, 6)</td><td>24</td><td><button data-go="3">Ver</button></td></tr>
+<tr><td>c.4 · producto nuevo</td><td class="ok">Sí: coste reducido 3/2 ≥ 0</td><td>(2, 6, 0), no se fabrica</td><td>36</td><td></td></tr>
+</table></div>
+
+<div class="quote"><b>Para la defensa</b>La planta 2 es la hora más cara (1.500 €), pero solo hasta 18 horas. Con 24, sobran 6 y la ganancia sube 9.000 €, no los 18.000 € que prometía el precio sombra.</div>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>Grado en Ingeniería Informática de Servicios y Aplicaciones · Optimización · Curso 26-27</span><span>Entrega: 10 de diciembre · Defensa: 15 y 16 de diciembre de 2026</span><span>Atajos: teclas 1, 2 y 3 para saltar de ejercicio</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>(Math.abs(v)<1e-9?0:v).toLocaleString('es-ES',{maximumFractionDigits:2});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function solve(cons,c,c0){
+  const L=cons.map(k=>({a:k.a,b:k.b})).concat([{a:[1,0],b:0},{a:[0,1],b:0}]);
+  const ok=p=>p[0]>=-1e-9&&p[1]>=-1e-9&&cons.every(k=>{const s=k.a[0]*p[0]+k.a[1]*p[1];return k.op==='<='?s<=k.b+1e-9:s>=k.b-1e-9});
+  const V=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const p=L[i],q=L[j],d=p.a[0]*q.a[1]-p.a[1]*q.a[0];
+    if(Math.abs(d)<1e-12)continue;
+    const x=(p.b*q.a[1]-p.a[1]*q.b)/d,y=(p.a[0]*q.b-p.b*q.a[0])/d;
+    if(ok([x,y])&&!V.some(v=>Math.abs(v[0]-x)<1e-7&&Math.abs(v[1]-y)<1e-7))V.push([x,y]);
+  }
+  const cx=V.reduce((s,v)=>s+v[0],0)/V.length,cy=V.reduce((s,v)=>s+v[1],0)/V.length;
+  V.sort((p,q)=>Math.atan2(p[1]-cy,p[0]-cx)-Math.atan2(q[1]-cy,q[0]-cx));
+  const verts=V.map(v=>({x:v[0],y:v[1],z:c0+c[0]*v[0]+c[1]*v[1]}));
+  const zmax=Math.max(...verts.map(v=>v.z)),zmin=Math.min(...verts.map(v=>v.z));
+  return {verts,zmax,zmin,opt:verts.filter(v=>v.z>=zmax-1e-9),cx,cy};
+}
+
+function plot(svg,o,r){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const m={l:44,r:16,t:16,b:44},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const X=x=>m.l+x/o.xMax*pw,Y=y=>H-m.b-y/o.yMax*ph;
+  const col=css(o.cv),amber='#ffb400';
+  let s=`<defs><marker id="${o.id}-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  const step=(o.xMax>12?2:1)*(W<520?2:1);
+  for(let x=step;x<=o.xMax;x+=step)s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(0)}" y2="${Y(o.yMax)}" stroke="var(--line)"/><text x="${X(x)}" y="${H-m.b+18}" text-anchor="middle">${x}</text>`;
+  const sy=(o.yMax>12?2:1)*(H<360?2:1);
+  for(let y=0;y<=o.yMax;y+=sy)s+=`<line x1="${X(0)}" x2="${X(o.xMax)}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+  s+=`<text x="${X(o.xMax)}" y="${H-6}" text-anchor="end" font-weight="700">${o.xl}</text><text x="${m.l+6}" y="${m.t+12}" font-weight="700">${o.yl}</text>`;
+  if(r.verts.length>2)s+=`<polygon points="${r.verts.map(v=>X(v.x)+','+Y(v.y)).join(' ')}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-width="2"/>`;
+  const seg=(a,b)=>{const P=[];
+    if(Math.abs(a[1])>1e-12)for(const x of[0,o.xMax]){const y=(b-a[0]*x)/a[1];if(y>=-1e-9&&y<=o.yMax+1e-9)P.push([x,y])}
+    if(Math.abs(a[0])>1e-12)for(const y of[0,o.yMax]){const x=(b-a[1]*y)/a[0];if(x>=-1e-9&&x<=o.xMax+1e-9)P.push([x,y])}
+    const U=P.filter((p,i)=>P.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1e-7)===i);return U.length>=2?U.slice(0,2):null};
+  for(const k of o.cons){const g=seg(k.a,k.b);if(g)s+=`<line x1="${X(g[0][0])}" y1="${Y(g[0][1])}" x2="${X(g[1][0])}" y2="${Y(g[1][1])}" stroke="${k.col}" stroke-width="2.5"/>`}
+  if(Math.abs(o.c[0])+Math.abs(o.c[1])>1e-9){
+    const g1=seg(o.c,o.k-o.c0);if(g1)s+=`<line x1="${X(g1[0][0])}" y1="${Y(g1[0][1])}" x2="${X(g1[1][0])}" y2="${Y(g1[1][1])}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/>`;
+    const g2=seg(o.c,r.zmax-o.c0);if(g2)s+=`<line x1="${X(g2[0][0])}" y1="${Y(g2[0][1])}" x2="${X(g2[1][0])}" y2="${Y(g2[1][1])}" stroke="${amber}" stroke-width="3"/>`;
+    let dx=o.c[0]*pw/o.xMax,dy=-o.c[1]*ph/o.yMax;const n=Math.hypot(dx,dy);dx=dx/n*48;dy=dy/n*48;
+    const ax=X(r.cx)-dx/2,ay=Y(r.cy)-dy/2;
+    s+=`<g color="var(--ink)"><line x1="${ax}" y1="${ay}" x2="${ax+dx}" y2="${ay+dy}" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#${o.id}-ar)"/><text x="${ax+dx+6}" y="${ay+dy-6}">∇Z</text></g>`;
+  }
+  if(o.path){
+    s+=`<polyline points="${o.path.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${col}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+  }
+  for(const v of r.verts){
+    const best=r.opt.includes(v),nm=o.name(v);
+    let dx=v.x-r.cx,dy=v.y-r.cy;const n=Math.hypot(dx,dy)||1;
+    const lx=X(v.x)+dx/n*18,ly=Y(v.y)-dy/n*18+4;
+    s+=`<circle cx="${X(v.x)}" cy="${Y(v.y)}" r="${best?9:6}" fill="${best?amber:'var(--bg)'}" stroke="${best?'#111':col}" stroke-width="3"/>`;
+    if(nm)s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-weight="800">${nm}</text>`;
+  }
+  if(o.tok)s+=`<circle cx="${X(o.tok[0])}" cy="${Y(o.tok[1])}" r="11" fill="${col}" stroke="var(--bg)" stroke-width="4"/>`;
+  svg.innerHTML=s;
+}
+
+const key=v=>`${Math.round(v.x*1000)/1000},${Math.round(v.y*1000)/1000}`;
+
+function makeLab(o){
+  const svg=$(o.id+'-svg');const L={tok:null,path:false};
+  $(o.id+'-leg').innerHTML=o.base().cons.map(k=>`<span style="color:${k.col}"><i></i><b style="color:var(--ink);font-weight:600">${k.n}</b></span>`).join('')+'<span style="color:var(--ink)"><i style="background:none;border-top:2px dashed"></i>Z = k</span><span style="color:#ffb400"><i></i><b style="color:var(--ink);font-weight:600">recta óptima</b></span>';
+  L.run=()=>{
+    const d=o.base();const r=solve(d.cons,d.c,d.c0);
+    const f=+$(o.id+'-k').value/100;const k=r.zmin+f*(r.zmax-r.zmin);
+    $(o.id+'-ko').textContent=fmt(k);
+    plot(svg,{...d,id:o.id,cv:o.cv,k,name:v=>o.names[key(v)]||'',path:L.path&&o.isOrig()?o.path:null,tok:L.tok},r);
+    const v=r.opt[0];
+    $(o.id+'-z').textContent=fmt(r.zmax);
+    const all=Math.abs(d.c[0])+Math.abs(d.c[1])<1e-9;
+    $(o.id+'-pt').textContent=all?'Cualquier punto vale lo mismo':r.opt.length>1?`Óptimo múltiple: segmento ${r.opt.map(p=>(o.names[key(p)]||'')+'('+fmt(p.x)+', '+fmt(p.y)+')').join(' – ')}`:o.pt(v);
+    $(o.id+'-note').textContent=all?'Si nada da puntos, no hay plan mejor que otro.':r.opt.length>1?'La recta de nivel es paralela a una restricción: infinitas soluciones óptimas.':o.note(v,r,d);
+    o.extra&&o.extra(r,d);
+    L.r=r;
+  };
+  L.play=()=>{
+    if(!o.isOrig()){o.reset&&o.reset()}
+    L.path=true;const P=o.path;
+    if(RM){L.tok=P[P.length-1];L.run();return}
+    let t0=null;const T=1100;
+    const f=ts=>{if(t0===null)t0=ts;const t=(ts-t0)/T,i=Math.floor(t);
+      if(i>=P.length-1){L.tok=P[P.length-1];L.run();return}
+      const u=t-i;L.tok=[P[i][0]+(P[i+1][0]-P[i][0])*u,P[i][1]+(P[i+1][1]-P[i][1])*u];L.run();requestAnimationFrame(f)};
+    requestAnimationFrame(f);
+  };
+  o.inputs.forEach(id=>$(id).addEventListener('input',()=>{const out=$(id+'o');if(out)out.textContent=fmt(+$(id).value);if(id!==o.id+'-k'){L.tok=null;L.path=false}L.run()}));
+  const ro=new ResizeObserver(()=>L.run());ro.observe(svg);
+  return L;
+}
+function setR(id,v){$(id).value=v;const out=$(id+'o');if(out)out.textContent=fmt(v)}
+
+/* ---------- Ejercicio 1 ---------- */
+const N1={'0,0':'A','7,0':'B','5,4':'C','3,6':'D','0,7':'E'};
+const C1={A:'Domingo sin cocinar. Nunca ha ocurrido.',B:'Solo croquetas: se acaba el aceite.',C:'El envío óptimo: aceite y tiempo agotados, sobran 4 huecos.',D:'Congelador a tope: ya no cierra la puerta.',E:'Solo lentejas: el nieto deja de coger el teléfono.'};
+const L1=makeLab({id:'e1',cv:'--r',names:N1,path:[[0,0],[7,0],[5,4]],inputs:['e1-c1','e1-c2','e1-k'],
+  base:()=>({xMax:10,yMax:10,xl:'x₁ croquetas',yl:'x₂ lentejas',c0:0,c:[+$('e1-c1').value,+$('e1-c2').value],
+    cons:[{a:[2,1],b:14,op:'<=',n:'Aceite',col:css('--r')},{a:[1,1],b:9,op:'<=',n:'Tiempo',col:css('--b')},{a:[1,3],b:21,op:'<=',n:'Congelador',col:css('--g')}]}),
+  isOrig:()=>+$('e1-c1').value===4&&+$('e1-c2').value===3,
+  reset:()=>{setR('e1-c1',4);setR('e1-c2',3)},
+  pt:v=>`${N1[key(v)]||''} = (${fmt(v.x)}, ${fmt(v.y)}): ${fmt(v.x)} de croquetas y ${fmt(v.y)} de lentejas`,
+  note:v=>{const n=N1[key(v)];return n==='C'?C1.C:`${C1[n]||''} Con estos puntos, la abuela cambiaría de plan.`},
+  extra:r=>{$('e1-vt').innerHTML='<tr><th>Vértice</th><th class="n">(x₁, x₂)</th><th class="n">Z</th></tr>'+r.verts.slice().sort((a,b)=>(N1[key(a)]||'').localeCompare(N1[key(b)]||'')).map(v=>`<tr class="${r.opt.includes(v)?'best':''}"><td>${N1[key(v)]||''}</td><td class="n">(${fmt(v.x)}, ${fmt(v.y)})</td><td class="n">${fmt(v.z)}</td></tr>`).join('')}
+});
+$('e1-play').onclick=L1.play;
+$('e1-reset').onclick=()=>{setR('e1-c1',4);setR('e1-c2',3);setR('e1-k',55);L1.tok=null;L1.path=false;L1.run()};
+
+/* ---------- Ejercicio 2 ---------- */
+const N2={'0,3':'P','7,3':'Q','8,4':'R','0,12':'S'};
+const C2={P:'Solo anuncios y la siesta obligatoria. La abuela comenta «eso no es comida».',Q:'Descanso justo el mínimo.',R:'El plan óptimo: 8 h jugando, 4 descansando, 0 anuncios.',S:'Maratón de siestas: 12 horas roncando en directo.'};
+const L2=makeLab({id:'e2',cv:'--b',names:N2,path:null,inputs:['e2-cj','e2-cd','e2-ca','e2-k'],
+  base:()=>{const cj=+$('e2-cj').value,cd=+$('e2-cd').value,ca=+$('e2-ca').value;
+    return {xMax:13,yMax:13,xl:'J jugar',yl:'D descansar',c0:12*ca,c:[cj-ca,cd-ca],
+    cons:[{a:[1,1],b:12,op:'<=',n:'A ≥ 0 (J + D ≤ 12)',col:css('--r')},{a:[0,1],b:3,op:'>=',n:'Descanso D ≥ 3',col:css('--g')},{a:[1,-1],b:4,op:'<=',n:'Cansancio J − D ≤ 4',col:'#c2185b'}]}},
+  isOrig:()=>false,
+  pt:v=>`J = ${fmt(v.x)} h, D = ${fmt(v.y)} h, A = ${fmt(12-v.x-v.y)} h`,
+  note:v=>{const n=N2[key(v)];return n==='R'?C2.R:`${C2[n]||''} Con estos valores, Íker cambiaría de plan.`},
+  extra:r=>{$('e2-vt').innerHTML='<tr><th>Vértice</th><th class="n">(J, D, A)</th><th class="n">Z</th></tr>'+r.verts.slice().sort((a,b)=>(N2[key(a)]||'').localeCompare(N2[key(b)]||'')).map(v=>`<tr class="${r.opt.includes(v)?'best':''}"><td>${N2[key(v)]||''}</td><td class="n">(${fmt(v.x)}, ${fmt(v.y)}, ${fmt(12-v.x-v.y)})</td><td class="n">${fmt(v.z)}</td></tr>`).join('')}
+});
+$('e2-reset').onclick=()=>{setR('e2-cj',3);setR('e2-cd',2);setR('e2-ca',1);setR('e2-k',55);L2.run()};
+
+/* ---------- Ejercicio 3 ---------- */
+const N3={'0,0':'O','4,0':'A','4,3':'B','2,6':'C','0,6':'D','0,9':'D′'};
+const PRE=[[3,5,12],[4,5,12],[3,5,24],[3,3,12]];
+const PN=['','c.1: la puerta pasa a dar 4.000 €. El vértice óptimo no cambia, la ganancia sube a 38.','c.2: la planta 2 pasa a 24 h. El vértice cambia a (0, 9): solo ventanas, y sobran 6 h en la planta 2.','c.3: la ventana pasa a dar 3.000 €. Mismo plan, la ganancia baja a 24.'];
+let preset=0;
+const L3=makeLab({id:'e3',cv:'--g',names:N3,path:[[0,0],[0,6],[2,6]],inputs:['e3-c1','e3-c2','e3-b2','e3-k'],
+  base:()=>({xMax:7,yMax:10,xl:'x₁ puertas',yl:'x₂ ventanas',c0:0,c:[+$('e3-c1').value,+$('e3-c2').value],
+    cons:[{a:[1,0],b:4,op:'<=',n:'Planta 1',col:css('--r')},{a:[0,2],b:+$('e3-b2').value,op:'<=',n:'Planta 2',col:css('--b')},{a:[3,2],b:18,op:'<=',n:'Planta 3',col:'#c2185b'}]}),
+  isOrig:()=>+$('e3-c1').value===3&&+$('e3-c2').value===5&&+$('e3-b2').value===12,
+  reset:()=>setPre(0),
+  pt:v=>`${fmt(v.x)} lotes de puertas y ${fmt(v.y)} de ventanas`,
+  note:v=>{const same=key(v)==='2,6';const p=PRE[preset],d=[+$('e3-c1').value,+$('e3-c2').value,+$('e3-b2').value];
+    if(preset&&p.every((x,i)=>x===d[i]))return PN[preset];
+    return same?'Se mantiene el vértice C = (2, 6) del apartado a).':'El óptimo se ha movido de vértice: cambia la base.'},
+  extra:(r,d)=>{const v=r.opt[0],b2=d.cons[1].b;const U=[['Planta 1',v.x,4],['Planta 2',2*v.y,b2],['Planta 3',3*v.x+2*v.y,18]];
+    $('e3-use').innerHTML='<h3 style="margin:4px 0 0">Horas usadas</h3>'+U.map(u=>`<div class="row"><span>${u[0]}</span><span class="bar"><i style="width:${u[2]?Math.min(100,u[1]/u[2]*100):0}%"></i></span><span class="v">${fmt(u[1])}/${fmt(u[2])}</span></div>`).join('')}
+});
+function setPre(i){preset=i;const p=PRE[i];setR('e3-c1',p[0]);setR('e3-c2',p[1]);setR('e3-b2',p[2]);
+  document.querySelectorAll('#e3-pre button').forEach(b=>b.classList.toggle('on',+b.dataset.p===i));L3.tok=null;L3.path=false;L3.run()}
+document.querySelectorAll('#e3-pre button').forEach(b=>b.onclick=()=>setPre(+b.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setPre(+b.dataset.go);$('e3-svg').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+$('e3-play').onclick=L3.play;
+
+/* ---------- c.4 ---------- */
+const calc=()=>{const h=['n-h1','n-h2','n-h3','n-g'].map(i=>+$(i).value||0);const rc=0*h[0]+1.5*h[1]+1*h[2]-h[3];
+  $('n-out').innerHTML=rc>=0?`<span class="ok">No compensa:</span> coste reducido ${fmt(rc)} ≥ 0`:`<span class="ko">¡Compensa!</span> coste reducido ${fmt(rc)} &lt; 0: entra en la base`;
+  $('n-sum').textContent=`Sus horas valen ${fmt(1.5*h[1]+h[2])} mil € a precios sombra y da ${fmt(h[3])} mil €. Compensaría a partir de ${fmt(1.5*h[1]+h[2])} mil € por lote.`};
+['n-h1','n-h2','n-h3','n-g'].forEach(i=>$(i).addEventListener('input',calc));calc();
+
+/* ---------- Tablas símplex ---------- */
+function stepper(id,cols,S){
+  const R=$(id);let i=0;
+  const draw=()=>{const s=S[i],C=s.cols||cols,hasR=s.rows.some(r=>r.length>C.length+2);
+    R.querySelector('.ttl').textContent=`${s.t} · ${i+1}/${S.length}`;
+    let h=`<thead><tr><th>V. básica</th>${C.map(c=>`<th>${c}</th>`).join('')}<th>L. D.</th>${hasR?'<th>Cociente</th>':''}</tr></thead><tbody>`;
+    s.rows.forEach((r,ri)=>{const cls=(ri===0?'z0 ':'')+(s.pr===ri?'pr':'');
+      h+=`<tr class="${cls}"><td>${r[0]}</td>`+r.slice(1,C.length+2).map((v,ci)=>`<td class="${s.pr===ri&&s.pc===ci?'pv':s.pc===ci?'pc':''}">${v}</td>`).join('')+(hasR?`<td class="rt">${r[C.length+2]||''}</td>`:'')+'</tr>'});
+    R.querySelector('.sx').innerHTML=h+'</tbody>';R.querySelector('.snote').innerHTML=s.n;
+    R.querySelector('.prev').disabled=i===0;R.querySelector('.next').disabled=i===S.length-1};
+  R.querySelector('.prev').onclick=()=>{if(i>0){i--;draw()}};
+  R.querySelector('.next').onclick=()=>{if(i<S.length-1){i++;draw()}};
+  R.tabIndex=0;R.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&i<S.length-1){i++;draw()}if(e.key==='ArrowLeft'&&i>0){i--;draw()}});
+  draw();
+}
+const X5=['x₁','x₂','x₃','x₄','x₅'];
+stepper('e1-steps',X5,[
+ {t:'Iteración 0 · vértice A (0, 0)',pr:1,pc:0,rows:[['Z','−4','−3','0','0','0','0'],['x₃','2','1','1','0','0','14','14/2 = 7'],['x₄','1','1','0','1','0','9','9'],['x₅','1','3','0','0','1','21','21']],n:'Entra <b>x₁</b> (coeficiente más negativo, −4) y sale <b>x₃</b> (menor cociente, 7): la abuela empieza a lo loco con las croquetas.'},
+ {t:'Iteración 1 · vértice B (7, 0)',pr:2,pc:1,rows:[['Z','0','−1','2','0','0','28'],['x₁','1','1/2','1/2','0','0','7','14'],['x₄','0','1/2','−1/2','1','0','2','4'],['x₅','0','5/2','−1/2','0','1','14','5,6']],n:'Se acabó el aceite. Entra <b>x₂</b> (−1) y sale <b>x₄</b> (cociente 4): cambia dos tuppers de croquetas por lentejas y mejora.'},
+ {t:'Iteración 2 · vértice C (5, 4), óptimo',rows:[['Z','0','0','1','2','0','32'],['x₁','1','0','1','−1','0','5'],['x₂','0','1','−1','2','0','4'],['x₅','0','0','2','−5','1','4']],n:'Fila 0 sin negativos: <b>óptimo</b>, Z* = 32. Los 1 y 2 bajo x₃ y x₄ son los precios sombra del aceite y del tiempo.'}
+]);
+const X2=['J','D','A','e₂','h₃','a₁','a₂'];
+stepper('e2-steps',X2,[
+ {t:'Fase 1 · iteración 0',pr:2,pc:1,rows:[['−W','−1','−2','−1','1','0','0','0','−15'],['a₁','1','1','1','0','0','1','0','12','12'],['a₂','0','1','0','−1','0','0','1','3','3'],['h₃','1','−1','0','0','1','0','0','4','—']],n:'Fase 1: min W = a₁ + a₂. Entra <b>D</b> (−2), sale <b>a₂</b> (cociente 3).'},
+ {t:'Fase 1 · iteración 1',pr:3,pc:0,rows:[['−W','−1','0','−1','−1','0','0','2','−9'],['a₁','1','0','1','1','0','1','−1','9','9'],['D','0','1','0','−1','0','0','1','3','—'],['h₃','1','0','0','−1','1','0','1','7','7']],n:'Empate entre J, A y e₂ (−1): se elige cualquiera, tomamos <b>J</b>. Sale <b>h₃</b> (cociente 7).'},
+ {t:'Fase 1 · iteración 2',pr:1,pc:3,rows:[['−W','0','0','−1','−2','1','0','3','−2'],['a₁','0','0','1','2','−1','1','−2','2','1'],['D','0','1','0','−1','0','0','1','3','—'],['J','1','0','0','−1','1','0','1','7','—']],n:'Entra <b>e₂</b> (−2), sale <b>a₁</b>, la última artificial.'},
+ {t:'Fase 1 · iteración 3, W = 0',rows:[['−W','0','0','0','0','0','1','1','0'],['e₂','0','0','1/2','1','−1/2','1/2','−1','1'],['D','0','1','1/2','0','−1/2','1/2','0','4'],['J','1','0','1/2','0','1/2','1/2','0','8']],n:'W = 0 y las artificiales fuera: el problema es <b>factible</b>. Punto de partida: J = 8, D = 4, A = 0.'},
+ {t:'Fase 2 · tabla óptima',cols:['J','D','A','e₂','h₃'],rows:[['Z','0','0','3/2','0','1/2','32'],['e₂','0','0','1/2','1','−1/2','1'],['D','0','1','1/2','0','−1/2','4'],['J','1','0','1/2','0','1/2','8']],n:'Fila 0 con Z = 3J + 2D + A: ningún negativo, <b>óptima sin iterar</b>. Z* = 32 mil seguidores. El 3/2 bajo A es su coste reducido.'}
+]);
+const X3=['x₁','x₂','x₃','x₄','x₅'];
+stepper('e3-steps',X3,[
+ {t:'Iteración 0 · vértice (0, 0)',pr:2,pc:1,rows:[['Z','−3','−5','0','0','0','0'],['x₃','1','0','1','0','0','4','—'],['x₄','0','2','0','1','0','12','6'],['x₅','3','2','0','0','1','18','9']],n:'Entra <b>x₂</b> (−5), sale <b>x₄</b> (cociente 6).'},
+ {t:'Iteración 1 · vértice (0, 6)',pr:3,pc:0,rows:[['Z','−3','0','0','5/2','0','30'],['x₃','1','0','1','0','0','4','4'],['x₂','0','1','0','1/2','0','6','—'],['x₅','3','0','0','−1','1','6','2']],n:'Entra <b>x₁</b> (−3), sale <b>x₅</b> (cociente 2).'},
+ {t:'Iteración 2 · vértice (2, 6), óptimo',rows:[['Z','0','0','0','3/2','1','36'],['x₃','0','0','1','1/3','−1/3','2'],['x₂','0','1','0','1/2','0','6'],['x₁','1','0','0','−1/3','1/3','2']],n:'<b>Óptimo</b>: Z* = 36. La fila 0 bajo las holguras, (0; 3/2; 1), es la solución dual. Sus columnas forman B⁻¹ para el apartado c).'}
+]);
+
+/* atajos */
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;const m={'1':'e1','2':'e2','3':'e3'}[e.key];if(m)$(m).scrollIntoView({behavior:RM?'auto':'smooth'})});
+}
+</script>
+</body>
+</html>

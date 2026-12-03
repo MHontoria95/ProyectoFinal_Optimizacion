@@ -2,7 +2,7 @@
 
 Página web interactiva que presenta el trabajo de aula de **Optimización** (Grado en Ingeniería Informática de Servicios y Aplicaciones, Universidad de Valladolid, curso 2026-27): tres problemas de programación lineal resueltos a mano y comprobados con AMPL.
 
-**Ver la web:** https://mhontoria.github.io/ProyectoFinal_Optimizacion/
+**Ver la web:** https://mhontoria95.github.io/ProyectoFinal_Optimizacion/
 
 ## Los tres ejercicios
 

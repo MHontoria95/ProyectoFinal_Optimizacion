@@ -4,8 +4,6 @@ Página web interactiva que presenta el trabajo de aula de **Optimización** (Gr
 
 **Ver la web:** https://mhontoria.github.io/ProyectoFinal_Optimizacion/
 
-> El símplex viaja de vértice en vértice como un tren entre estaciones. Aquí podéis subiros.
-
 ## Los tres ejercicios
 
 | | Problema | Variables | Qué se trabaja | Resultado |

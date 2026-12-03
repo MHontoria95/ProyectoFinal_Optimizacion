@@ -40,8 +40,6 @@ Temas 1 a 5: formulación de problemas de PL, resolución gráfica, método sím
 
 Todos los resultados se calcularon a mano y se comprobaron con AMPL, como pide el enunciado.
 
-## Autores
+## Entrega
 
-Grupo [__]: [Nombre 1], [Nombre 2], [Nombre 3]
-
-Entrega: 10 de diciembre de 2026 · Defensa: 15 y 16 de diciembre de 2026
+10 de diciembre de 2026 · Defensa: 15 y 16 de diciembre de 2026
